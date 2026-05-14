@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>카카오맵 장소 검색 (마커 표시 보완)</title>
+    <style>
+        /* 화면 레이아웃 설정 */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body, html { width: 100%; height: 100%; overflow: hidden; font-family: 'Malgun Gothic', sans-serif; }
+        .container { display: flex; width: 100%; height: 100vh; }
+
+        /* 왼쪽 사이드바: 검색창 및 리스트 */
+        #sidebar {
+            width: 380px;
+            height: 100%;
+            background: #ffffff;
+            border-right: 1px solid #ccc;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+        .search-area { padding: 20px; border-bottom: 2px solid #fee500; }
+        .search-area input { width: 75%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; }
+        .search-area button { width: 20%; padding: 10px; background: #fee500; border: none; font-weight: bold; cursor: pointer; border-radius: 4px; }
+
+        /* 검색 결과 목록 스타일 */
+        #result-list { flex: 1; overflow-y: auto; list-style: none; }
+        .item { padding: 15px; border-bottom: 1px solid #eee; cursor: pointer; transition: 0.2s; }
+        .item:hover { background: #fff9c4; }
+        .item h5 { font-size: 16px; margin-bottom: 5px; color: #333; }
+        .item p { font-size: 13px; color: #777; }
+
+        /* 오른쪽 지도 */
+        #map { flex: 1; height: 100%; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="sidebar">
+        <div class="search-area">
+            <input type="text" id="keyword" placeholder="장소나 프랜차이즈 검색" onkeypress="if(event.keyCode==13) searchPlaces()">
+            <button onclick="searchPlaces()">검색</button>
+        </div>
+        <ul id="result-list">
+            </ul>
+    </div>
+    <div id="map"></div>
+</div>
+
+<script type="text/javascript" src="//dapi.kakao.com/v2/maps/sdk.js?appkey=ba6ea6d7a8a17c79f0ec336ea98cfa16&libraries=services"></script>
+
+<script>
+    let map;
+    let markers = []; // 지도에 표시된 마커들을 담을 배열
+    const infoWindow = new kakao.maps.InfoWindow({ zIndex: 1 }); // 정보
